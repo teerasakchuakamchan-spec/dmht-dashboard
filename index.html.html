@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงาน DM HT ประจำปีงบประมาณ 2569 — สสจ.มุกดาหาร</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0B6E4F;--green-light:#1D9E75;--green-pale:#E1F5EE;
+  --red:#C0392B;--red-pale:#FCEAE8;--amber:#D4860A;--amber-pale:#FEF3DC;
+  --blue:#1A5DA6;--blue-pale:#E8F0FC;
+  --gray0:#F7F8FA;--gray1:#ECEEF2;--gray2:#D1D5DE;--gray3:#9198A8;
+  --gray4:#5C6478;--gray5:#2E3344;--text:#0F1320;--border:#E2E6EE;
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);
+  --radius:10px;--font:'IBM Plex Sans Thai','Sarabun',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:var(--font);background:var(--gray0);color:var(--text);min-height:100vh}
+
+/* Topbar */
+.topbar{background:var(--green);color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-logo .dot{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.topbar-title{font-size:15px;font-weight:700;line-height:1.2}
+.topbar-sub{font-size:11px;opacity:.75;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.topbar-date{font-size:12px;opacity:.7}
+
+/* Layout */
+.layout{display:flex;min-height:calc(100vh - 60px)}
+
+/* Sidebar */
+.sidebar{width:210px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);padding:1.25rem 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.sidebar-section{padding:0 1rem;margin-bottom:1.5rem}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--gray3);text-transform:uppercase;margin-bottom:6px;padding:0 .25rem}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:13px;color:var(--gray4);cursor:pointer;transition:all .15s;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:var(--gray0);color:var(--text)}
+.nav-item.active{background:var(--green-pale);color:var(--green);font-weight:600}
+.nav-icon{width:17px;height:17px;flex-shrink:0}
+
+/* Main */
+.main{flex:1;padding:1.5rem;overflow-x:hidden;max-width:100%}
+
+/* Page */
+.page{display:none}.page.active{display:block}
+
+/* Page header */
+.page-header{margin-bottom:1.25rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.page-header-left h2{font-size:20px;font-weight:700;color:var(--text)}
+.page-header-left p{font-size:12px;color:var(--gray3);margin-top:3px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{padding:7px 14px;border-radius:7px;font-size:12.5px;font-family:var(--font);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:none;transition:all .15s}
+.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green-light)}
+.btn-outline{background:#fff;color:var(--gray4);border:1px solid var(--border)}.btn-outline:hover{background:var(--gray0);color:var(--text)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:#1650a0}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1.25rem;padding:10px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius)}
+.filter-bar label{font-size:12px;color:var(--gray4);font-weight:600}
+.filter-bar select,.filter-bar input[type=text]{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--gray0);color:var(--text);font-size:13px;font-family:var(--font);cursor:pointer}
+.filter-bar input[type=text]{cursor:text;min-width:180px}
+
+/* Metric cards */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.m-label{font-size:11.5px;color:var(--gray4);margin-bottom:5px;font-weight:600}
+.m-val{font-size:27px;font-weight:700;line-height:1}
+.m-sub{font-size:10.5px;color:var(--gray3);margin-top:4px}
+.m-bar{height:4px;border-radius:2px;background:var(--gray1);margin-top:8px;overflow:hidden}
+.m-bar-fill{height:100%;border-radius:2px}
+.green{color:#0B6E4F}.red{color:#C0392B}.amber{color:#D4860A}
+.bar-green{background:#1D9E75}.bar-red{background:#C0392B}.bar-amber{background:#D4860A}
+
+/* Province summary bar */
+.province-bar{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+.province-bar h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px}
+.kpi-row{display:flex;flex-wrap:wrap;gap:8px}
+.kpi-pill{display:flex;flex-direction:column;align-items:center;background:var(--gray0);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:100px;flex:1}
+.kpi-pill .kp-label{font-size:10px;font-weight:700;color:var(--gray4);text-align:center;margin-bottom:4px}
+.kpi-pill .kp-val{font-size:18px;font-weight:700}
+.kpi-pill .kp-goal{font-size:9.5px;color:var(--gray3);margin-top:2px}
+.kpi-pill.pass .kp-val{color:#0B6E4F}.kpi-pill.fail .kp-val{color:#C0392B}.kpi-pill.warn .kp-val{color:#D4860A}
+
+/* Chart cards */
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.chart-card h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px}
+.goal-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;font-size:10.5px;background:var(--amber-pale);color:var(--amber);font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* Table */
+.table-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.5rem}
+.table-card table{width:100%;border-collapse:collapse;font-size:12.5px}
+.table-card th{padding:9px 12px;text-align:left;background:var(--gray0);color:var(--text);font-weight:700;font-size:11.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+.table-card td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.table-card tr:last-child td{border-bottom:none}
+.table-card tr:hover td{background:var(--gray0)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-pass{background:var(--green-pale);color:#0B6E4F}
+.badge-warn{background:var(--amber-pale);color:#D4860A}
+.badge-fail{background:var(--red-pale);color:#C0392B}
+.unit-name{font-weight:600;font-size:12.5px;color:var(--text)}
+.unit-amp{font-size:10.5px;color:var(--gray3)}
+
+/* Legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray4);font-weight:600}
+.leg-box{width:10px;height:10px;border-radius:2px}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;background:var(--gray5);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.15);opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);background:#fff;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:1.5rem}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--green-light);background:var(--green-pale)}
+.upload-zone.has-data{border-color:var(--green-light);border-style:solid;padding:1rem 2rem}
+.upload-icon{font-size:2rem;margin-bottom:.75rem}
+.upload-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:.25rem}
+.upload-sub{font-size:12px;color:var(--gray3)}
+.upload-success{display:flex;align-items:center;justify-content:center;gap:10px}
+.change-btn{padding:5px 12px;border-radius:5px;background:transparent;border:1px solid var(--border);font-size:12px;color:var(--gray4);cursor:pointer;font-family:var(--font)}
+#file-input{display:none}
+.template-banner{background:var(--blue-pale);border:1px solid #C5D8F5;border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.template-banner p{font-size:12.5px;color:var(--blue);font-weight:500}
+.template-banner a{font-size:12px;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
+
+/* Print/export overlay */
+#print-cover{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:5000;align-items:center;justify-content:center}
+#print-cover.show{display:flex}
+#print-box{background:#fff;border-radius:12px;padding:2rem;width:560px;max-width:92vw}
+#print-box h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:var(--text)}
+#print-box p{font-size:13px;color:var(--gray4);margin-bottom:1.25rem;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="dot">DM</div>
+    <div>
+      <div class="topbar-title">รายงานผลการดำเนินงาน DM HT ประจำปีงบประมาณ 2569</div>
+      <div class="topbar-sub">สำนักงานสาธารณสุขจังหวัดมุกดาหาร</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-date" id="topbar-date"></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">รายงาน</div>
+      <div class="nav-item active" onclick="showPage('overview',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        ภาพรวมจังหวัด
+      </div>
+      <div class="nav-item" onclick="showPage('screening',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+        คัดกรอง DM/HT
+      </div>
+      <div class="nav-item" onclick="showPage('followup',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        ติดตามยืนยัน
+      </div>
+      <div class="nav-item" onclick="showPage('hba1c',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        HbA1c
+      </div>
+      <div class="nav-item" onclick="showPage('goodcontrol',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Good Control DM
+      </div>
+      <div class="nav-item" onclick="showPage('goodcontrolht',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Good Control HT
+      </div>
+      <div class="nav-item" onclick="showPage('retina',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>
+        คัดกรองตาเบาหวาน
+      </div>
+      <div class="nav-item" onclick="showPage('table',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+        รายหน่วยบริการ
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">จัดการ</div>
+      <div class="nav-item" onclick="showPage('upload',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        อัปโหลดข้อมูล
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- UPLOAD -->
+    <div class="page" id="page-upload">
+      <div class="page-header">
+        <div class="page-header-left"><h2>อัปโหลดข้อมูล Excel</h2><p>นำเข้าข้อมูลจาก HDC</p></div>
+      </div>
+      <div class="template-banner">
+        <p>📋 ดาวน์โหลด Template Excel ที่กำหนดโครงสร้างไว้ให้</p>
+        <a onclick="downloadTemplate()">⬇ ดาวน์โหลด Template.xlsx</a>
+      </div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <div id="upload-placeholder">
+          <div class="upload-icon">📊</div>
+          <div class="upload-title">คลิกหรือลากไฟล์ Excel มาวางที่นี่</div>
+          <div class="upload-sub">รองรับ .xlsx และ .xls</div>
+          <button class="btn btn-primary" style="margin-top:1rem" onclick="event.stopPropagation();document.getElementById('file-input').click()">เลือกไฟล์</button>
+        </div>
+        <div id="upload-success" style="display:none" class="upload-success">
+          <span>✅</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--green)" id="uploaded-filename">—</div>
+            <div style="font-size:12px;color:var(--gray3)" id="uploaded-info">—</div>
+          </div>
+          <button class="change-btn" onclick="event.stopPropagation();document.getElementById('file-input').click()">เปลี่ยนไฟล์</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".xlsx,.xls" onchange="handleFile(this)">
+      <div class="chart-card">
+        <h3>📌 คอลัมน์ที่ต้องมีใน Sheet DM_HT</h3>
+        <p style="font-size:12.5px;color:var(--gray4);line-height:1.9;margin-top:.5rem">
+          <code style="background:var(--gray0);padding:2px 6px;border-radius:4px;font-size:11px">อำเภอ | หน่วยบริการ | เป้า/ผลงาน_คัดกรอง_DM | เป้า/ผลงาน_คัดกรอง_HT | เป้า/ผลงาน_ติดตาม_DM | เป้า/ผลงาน_ติดตาม_HT | เป้า/ผลงาน_HbA1c | เป้า/ผลงาน_GoodControl_DM | เป้า/ผลงาน_GoodControl_HT | เป้า/ผลงาน_คัดกรองตาDM</code>
+        </p>
+        <p style="font-size:12px;color:var(--gray3);margin-top:.75rem">ระบบคำนวณ % ให้อัตโนมัติ ไม่ต้องใส่ % ในไฟล์</p>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>ภาพรวมจังหวัดมุกดาหาร ปีงบประมาณ 2569</h2>
+          <p id="overview-date">—</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="exportOverviewPNG()">📸 บันทึกเป็น PNG</button>
+          <button class="btn btn-outline" onclick="exportOverviewPDF()">📄 บันทึกเป็น PDF</button>
+          <button class="btn btn-primary" onclick="exportOverviewExcel()">⬇ ดาวน์โหลด Excel</button>
+        </div>
+      </div>
+
+      <!-- Province summary pills -->
+      <div class="province-bar" id="province-bar">
+        <h3>📊 สรุปผลการดำเนินงานรวมจังหวัด (% จากฐานประชากรทั้งจังหวัด)</h3>
+        <div class="kpi-row" id="kpi-row"></div>
+      </div>
+
+      <div class="metric-grid" id="overview-metrics"></div>
+      <div id="overview-charts-area"></div>
+    </div>
+
+    <!-- SCREENING -->
+    <div class="page" id="page-screening">
+      <div class="page-header">
+        <div class="page-header-left"><h2>การคัดกรอง DM / HT รายหน่วยบริการ</h2></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="exportPageExcel('screening')">⬇ ดาวน์โหลด Excel</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-screen-amp" onchange="renderScreenPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-screen" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderScreenPage()">
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="leg-box" style="background:#1D9E75"></div>DM</div>
+        <div class="leg"><div class="leg-box" style="background:#1A5DA6"></div>HT</div>
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละการคัดกรอง DM / HT แยกรายหน่วยบริการ <span class="goal-tag">เป้า ≥ 90%</span></h3>
+        <div id="screen-chart-wrap" style="position:relative;height:320px"><canvas id="c-screen-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- FOLLOWUP -->
+    <div class="page" id="page-followup">
+      <div class="page-header">
+        <div class="page-header-left"><h2>การติดตามยืนยัน DM / HT รายหน่วยบริการ</h2></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="exportPageExcel('followup')">⬇ ดาวน์โหลด Excel</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-follow-amp" onchange="renderFollowPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-follow" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderFollowPage()">
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="leg-box" style="background:#5342B7"></div>DM (เป้า ≥ 70%)</div>
+        <div class="leg"><div class="leg-box" style="background:#1D9E75"></div>HT (เป้า ≥ 80%)</div>
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละการติดตามยืนยัน DM / HT แยกรายหน่วยบริการ</h3>
+        <div id="follow-chart-wrap" style="position:relative;height:320px"><canvas id="c-follow-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- HbA1c -->
+    <div class="page" id="page-hba1c">
+      <div class="page-header">
+        <div class="page-header-left"><h2>การตรวจ HbA1c รายหน่วยบริการ</h2><p>ร้อยละผู้ป่วยเบาหวานที่ได้รับการตรวจ HbA1c ≥ 1 ครั้ง/ปี</p></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="exportPageExcel('hba1c')">⬇ ดาวน์โหลด Excel</button></div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-hba1c-amp" onchange="renderHba1cPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-hba1c" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderHba1cPage()">
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละ HbA1c แยกรายหน่วยบริการ <span class="goal-tag">เป้า ≥ 70%</span></h3>
+        <div id="hba1c-chart-wrap" style="position:relative;height:320px"><canvas id="c-hba1c-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- GOOD CONTROL DM -->
+    <div class="page" id="page-goodcontrol">
+      <div class="page-header">
+        <div class="page-header-left"><h2>Good Control DM รายหน่วยบริการ</h2><p>ร้อยละผู้ป่วยเบาหวานที่ควบคุมระดับน้ำตาลได้ดี (HbA1c &lt; 7%)</p></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="exportPageExcel('goodcontrol')">⬇ ดาวน์โหลด Excel</button></div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-gc-amp" onchange="renderGcPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-gc" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderGcPage()">
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละ Good Control DM แยกรายหน่วยบริการ <span class="goal-tag">เป้า ≥ 40%</span></h3>
+        <div id="gc-chart-wrap" style="position:relative;height:320px"><canvas id="c-gc-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- GOOD CONTROL HT -->
+    <div class="page" id="page-goodcontrolht">
+      <div class="page-header">
+        <div class="page-header-left"><h2>Good Control HT รายหน่วยบริการ</h2><p>ร้อยละผู้ป่วยความดันโลหิตสูงที่ควบคุมได้ดี (BP &lt; 140/90 mmHg)</p></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="exportPageExcel('goodcontrolht')">⬇ ดาวน์โหลด Excel</button></div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-gcht-amp" onchange="renderGchtPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-gcht" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderGchtPage()">
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละ Good Control HT แยกรายหน่วยบริการ <span class="goal-tag">เป้า ≥ 60%</span></h3>
+        <div id="gcht-chart-wrap" style="position:relative;height:320px"><canvas id="c-gcht-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- RETINA -->
+    <div class="page" id="page-retina">
+      <div class="page-header">
+        <div class="page-header-left"><h2>การคัดกรองเบาหวานขึ้นจอประสาทตา</h2><p>ร้อยละผู้ป่วยเบาหวานที่ได้รับการตรวจคัดกรองตา</p></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="exportPageExcel('retina')">⬇ ดาวน์โหลด Excel</button></div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-ret-amp" onchange="renderRetinaPage()"><option value="all">ทั้งหมด</option></select>
+        <label>ค้นหาหน่วย:</label>
+        <input type="text" id="search-ret" placeholder="พิมพ์ชื่อหน่วยบริการ..." oninput="renderRetinaPage()">
+      </div>
+      <div class="chart-card">
+        <h3>ร้อยละการคัดกรองตาเบาหวาน แยกรายหน่วยบริการ <span class="goal-tag">เป้า ≥ 60%</span></h3>
+        <div id="ret-chart-wrap" style="position:relative;height:320px"><canvas id="c-ret-detail"></canvas></div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="page" id="page-table">
+      <div class="page-header">
+        <div class="page-header-left"><h2>รายหน่วยบริการ — ทุกตัวชี้วัด</h2></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="exportTableExcel()">⬇ ดาวน์โหลด Excel</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <label>อำเภอ:</label>
+        <select id="sel-table-amp" onchange="renderTablePage()"><option value="all">ทั้งหมด</option></select>
+        <label>หน่วยบริการ:</label>
+        <input type="text" id="search-table" placeholder="ค้นหาชื่อหน่วย..." oninput="renderTablePage()" style="min-width:160px">
+        <label>แสดง:</label>
+        <select id="sel-table-filter" onchange="renderTablePage()">
+          <option value="all">ทั้งหมด</option>
+          <option value="fail">ต่ำกว่าเป้า ≥1 ตัวชี้วัด</option>
+          <option value="pass">ผ่านเป้าทุกตัวชี้วัด</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:var(--gray3);margin-bottom:.75rem" id="table-count"></div>
+      <div class="table-card" style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:180px">หน่วยบริการ</th>
+              <th>คัดกรอง DM%</th><th>คัดกรอง HT%</th>
+              <th>ติดตาม DM%</th><th>ติดตาม HT%</th>
+              <th>HbA1c%</th>
+              <th>Good DM%</th><th>Good HT%</th>
+              <th>คัดกรองตา%</th>
+            </tr>
+          </thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<!-- Print modal -->
+<div id="print-cover">
+  <div id="print-box">
+    <h3 id="print-title">กำลังสร้างไฟล์...</h3>
+    <p id="print-msg">กรุณารอสักครู่ ระบบกำลังรวบรวมกราฟทั้งหมด</p>
+    <button class="btn btn-outline" onclick="document.getElementById('print-cover').classList.remove('show')">ปิด</button>
+  </div>
+</div>
+
+<script>
+// ═══ DATA ═══════════════════════════════════════════════
+let allData=[], ampList=[], charts={};
+
+const DEFAULT_DATA=[
+  {amp:'เมืองมุกดาหาร',name:'รพ.มุกดาหาร',dmST:9906,dmSA:9138,htST:8826,htSA:8228,dmFT:27,dmFA:20,htFT:333,htFA:322,hbT:9138,hbA:6757,gcT:9138,gcA:1627,gchtT:8228,gchtA:5421,retT:9138,retA:5740},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านกุดโง้ง',dmST:2251,dmSA:1779,htST:2141,htSA:1634,dmFT:15,dmFA:1,htFT:58,htFA:36,hbT:1779,hbA:1174,gcT:1779,gcA:445,gchtT:1634,gchtA:932,retT:1779,retA:890},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านโคก',dmST:1047,dmSA:1047,htST:1041,htSA:1040,dmFT:10,dmFA:10,htFT:62,htFA:62,hbT:1047,hbA:786,gcT:1047,gcA:356,gchtT:1040,gchtA:686,retT:1047,retA:680},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านหนองแวง',dmST:2218,dmSA:2100,htST:2129,htSA:2016,dmFT:54,dmFA:50,htFT:195,htFA:194,hbT:2100,hbA:1617,gcT:2100,gcA:756,gchtT:2016,gchtA:1350,retT:2100,retA:1386},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านโคกสูง',dmST:3228,dmSA:2918,htST:3037,htSA:2819,dmFT:14,dmFA:2,htFT:501,htFA:141,hbT:2918,hbA:2042,gcT:2918,gcA:730,gchtT:2819,gchtA:1580,retT:2918,retA:1750},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านคำฮี',dmST:1968,dmSA:1839,htST:1895,htSA:1868,dmFT:14,dmFA:1,htFT:79,htFA:79,hbT:1839,hbA:1435,gcT:1839,gcA:496,gchtT:1868,gchtA:1232,retT:1839,retA:1140},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านโนนตูม',dmST:1451,dmSA:1378,htST:1389,htSA:1281,dmFT:17,dmFA:17,htFT:119,htFA:119,hbT:1378,hbA:986,gcT:1378,gcA:413,gchtT:1281,gchtA:845,retT:1378,retA:850},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านหนองไผ่',dmST:871,dmSA:840,htST:828,htSA:765,dmFT:5,dmFA:5,htFT:35,htFA:35,hbT:840,hbA:630,gcT:840,gcA:252,gchtT:765,gchtA:504,retT:840,retA:512},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.นวมินทราชินี',dmST:3151,dmSA:2913,htST:2957,htSA:2870,dmFT:18,dmFA:18,htFT:184,htFA:162,hbT:2913,hbA:2184,gcT:2913,gcA:845,gchtT:2870,gchtA:1895,retT:2913,retA:1835},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านนาโด่',dmST:1080,dmSA:1048,htST:984,htSA:970,dmFT:5,dmFA:0,htFT:33,htFA:27,hbT:1048,hbA:734,gcT:1048,gcA:262,gchtT:970,gchtA:621,retT:1048,retA:640},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านนาสีนวน',dmST:1626,dmSA:1510,htST:1567,htSA:1547,dmFT:4,dmFA:4,htFT:15,htFA:14,hbT:1510,hbA:1131,gcT:1510,gcA:453,gchtT:1547,gchtA:1022,retT:1510,retA:950},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.ท่าไค้-นาแล',dmST:834,dmSA:834,htST:778,htSA:732,dmFT:6,dmFA:6,htFT:49,htFA:49,hbT:834,hbA:626,gcT:834,gcA:275,gchtT:732,gchtA:498,retT:834,retA:500},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านคำป่าหลาย',dmST:2052,dmSA:2011,htST:1855,htSA:1779,dmFT:18,dmFA:18,htFT:126,htFA:126,hbT:2011,hbA:1548,gcT:2011,gcA:644,gchtT:1779,gchtA:1175,retT:2011,retA:1250},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านสามขา',dmST:1800,dmSA:1661,htST:1707,htSA:1571,dmFT:23,dmFA:4,htFT:81,htFA:54,hbT:1661,hbA:1162,gcT:1661,gcA:415,gchtT:1571,gchtA:987,retT:1661,retA:1020},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.บ้านเหมืองบ่า',dmST:2942,dmSA:2445,htST:2867,htSA:2466,dmFT:19,dmFA:3,htFT:303,htFA:85,hbT:2445,hbA:1711,gcT:2445,gcA:538,gchtT:2466,gchtA:1430,retT:2445,retA:1350},
+  {amp:'เมืองมุกดาหาร',name:'รพ.สต.โพนทราย',dmST:2052,dmSA:1359,htST:1981,htSA:1352,dmFT:13,dmFA:1,htFT:231,htFA:34,hbT:1359,hbA:952,gcT:1359,gcA:326,gchtT:1352,gchtA:784,retT:1359,retA:760},
+  {amp:'นิคมคำสร้อย',name:'รพ.นิคมคำสร้อย',dmST:1940,dmSA:1770,htST:1685,htSA:1546,dmFT:18,dmFA:15,htFT:334,htFA:254,hbT:1770,hbA:1240,gcT:1770,gcA:548,gchtT:1546,gchtA:958,retT:1770,retA:1062},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านนากอก',dmST:932,dmSA:843,htST:856,htSA:820,dmFT:5,dmFA:4,htFT:32,htFA:26,hbT:843,hbA:623,gcT:843,gcA:270,gchtT:820,gchtA:541,retT:843,retA:500},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านหนองแวง (นิคม)',dmST:1087,dmSA:1020,htST:968,htSA:903,dmFT:53,dmFA:44,htFT:136,htFA:124,hbT:1020,hbA:790,gcT:1020,gcA:316,gchtT:903,gchtA:596,retT:1020,retA:632},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านเหล่าหลวง',dmST:1552,dmSA:1506,htST:1400,htSA:1348,dmFT:16,dmFA:14,htFT:195,htFA:195,hbT:1506,hbA:1129,gcT:1506,gcA:498,gchtT:1348,gchtA:890,retT:1506,retA:905},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านเหล่ากลาง',dmST:2165,dmSA:2014,htST:1994,htSA:1826,dmFT:9,dmFA:4,htFT:17,htFA:9,hbT:2014,hbA:1450,gcT:2014,gcA:503,gchtT:1826,gchtA:1150,retT:2014,retA:1210},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านนาอุดม',dmST:1708,dmSA:1550,htST:1559,htSA:1326,dmFT:28,dmFA:18,htFT:128,htFA:123,hbT:1550,hbA:1132,gcT:1550,gcA:434,gchtT:1326,gchtA:875,retT:1550,retA:930},
+  {amp:'นิคมคำสร้อย',name:'รพ.สต.บ้านหนองหลี่',dmST:1924,dmSA:1654,htST:1726,htSA:1430,dmFT:13,dmFA:11,htFT:37,htFA:36,hbT:1654,hbA:1157,gcT:1654,gcA:397,gchtT:1430,gchtA:915,retT:1654,retA:992},
+  {amp:'ดอนตาล',name:'รพ.ดอนตาล',dmST:2197,dmSA:2110,htST:1969,htSA:1902,dmFT:51,dmFA:44,htFT:298,htFA:286,hbT:2110,hbA:1688,gcT:2110,gcA:802,gchtT:1902,gchtA:1257,retT:2110,retA:1350},
+  {amp:'ดอนตาล',name:'รพ.สต.บ้านหนองหล่ม',dmST:625,dmSA:617,htST:537,htSA:523,dmFT:2,dmFA:2,htFT:47,htFA:45,hbT:617,hbA:487,gcT:617,gcA:197,gchtT:523,gchtA:345,retT:617,retA:390},
+  {amp:'ดอนตาล',name:'รพ.สต.บ้านป่าชาด',dmST:1789,dmSA:1723,htST:1660,htSA:1578,dmFT:29,dmFA:29,htFT:85,htFA:84,hbT:1723,hbA:1361,gcT:1723,gcA:517,gchtT:1578,gchtA:1041,retT:1723,retA:1090},
+  {amp:'ดอนตาล',name:'รพ.สต.บ้านเหล่าหมี',dmST:2090,dmSA:2077,htST:1949,htSA:1913,dmFT:55,dmFA:33,htFT:51,htFA:51,hbT:2077,hbA:1620,gcT:2077,gcA:581,gchtT:1913,gchtA:1262,retT:2077,retA:1300},
+  {amp:'ดอนตาล',name:'รพ.สต.บ้านนาสะเม็ง',dmST:2183,dmSA:2100,htST:2192,htSA:2167,dmFT:25,dmFA:17,htFT:60,htFA:60,hbT:2100,hbA:1596,gcT:2100,gcA:504,gchtT:2167,gchtA:1430,retT:2100,retA:1260},
+  {amp:'ดอนตาล',name:'รพ.สต.บ้านหนองกระยัง',dmST:1119,dmSA:1116,htST:1031,htSA:1027,dmFT:4,dmFA:4,htFT:17,htFA:17,hbT:1116,hbA:868,gcT:1116,gcA:312,gchtT:1027,gchtA:678,retT:1116,retA:700},
+  {amp:'ดงหลวง',name:'รพ.ดงหลวง',dmST:2995,dmSA:2822,htST:2859,htSA:2615,dmFT:47,dmFA:42,htFT:296,htFA:274,hbT:2822,hbA:1974,gcT:2822,gcA:593,gchtT:2615,gchtA:1701,retT:2822,retA:1695},
+  {amp:'ดงหลวง',name:'รพ.สต.บ้านกกตูม',dmST:616,dmSA:568,htST:583,htSA:540,dmFT:16,dmFA:1,htFT:108,htFA:105,hbT:568,hbA:398,gcT:568,gcA:136,gchtT:540,gchtA:324,retT:568,retA:330},
+  {amp:'ดงหลวง',name:'รพ.สต.บ้านหนองแคน',dmST:2602,dmSA:2565,htST:2432,htSA:2380,dmFT:23,dmFA:23,htFT:128,htFA:128,hbT:2565,hbA:1924,gcT:2565,gcA:693,gchtT:2380,gchtA:1571,retT:2565,retA:1540},
+  {amp:'ดงหลวง',name:'รพ.สต.บ้านพังแดง',dmST:2811,dmSA:2662,htST:2720,htSA:2571,dmFT:18,dmFA:3,htFT:57,htFA:57,hbT:2662,hbA:1863,gcT:2662,gcA:532,gchtT:2571,gchtA:1542,retT:2662,retA:1600},
+  {amp:'คำชะอี',name:'รพ.คำชะอี',dmST:2241,dmSA:2131,htST:1925,htSA:1828,dmFT:14,dmFA:10,htFT:24,htFA:15,hbT:2131,hbA:1597,gcT:2131,gcA:554,gchtT:1828,gchtA:1133,retT:2131,retA:1280},
+  {amp:'คำชะอี',name:'รพ.สต.บ้านคำชะอี',dmST:2415,dmSA:2244,htST:2085,htSA:2046,dmFT:12,dmFA:4,htFT:47,htFA:25,hbT:2244,hbA:1570,gcT:2244,gcA:539,gchtT:2046,gchtA:1248,retT:2244,retA:1350},
+  {amp:'คำชะอี',name:'รพ.สต.บ้านหนองเอี่ยน',dmST:1901,dmSA:1890,htST:1630,htSA:1609,dmFT:25,dmFA:8,htFT:81,htFA:43,hbT:1890,hbA:1474,gcT:1890,gcA:473,gchtT:1609,gchtA:1006,retT:1890,retA:1134},
+  {amp:'คำชะอี',name:'รพ.สต.บ้านคำบก',dmST:990,dmSA:938,htST:843,htSA:802,dmFT:17,dmFA:4,htFT:106,htFA:38,hbT:938,hbA:694,gcT:938,gcA:225,gchtT:802,gchtA:473,retT:938,retA:563},
+  {amp:'คำชะอี',name:'สถานีอนามัยห้วยตาเปอะ',dmST:1210,dmSA:933,htST:1136,htSA:910,dmFT:0,dmFA:0,htFT:6,htFA:0,hbT:933,hbA:606,gcT:933,gcA:224,gchtT:910,gchtA:546,retT:933,retA:560},
+  {amp:'หว้านใหญ่',name:'รพ.หว้านใหญ่',dmST:883,dmSA:860,htST:773,htSA:752,dmFT:10,dmFA:10,htFT:32,htFA:32,hbT:860,hbA:672,gcT:860,gcA:302,gchtT:752,gchtA:496,retT:860,retA:516},
+  {amp:'หว้านใหญ่',name:'รพ.สต.บ้านป่งขาม',dmST:1888,dmSA:1147,htST:1708,htSA:1059,dmFT:40,dmFA:13,htFT:229,htFA:68,hbT:1147,hbA:756,gcT:1147,gcA:264,gchtT:1059,gchtA:571,retT:1147,retA:690},
+  {amp:'หว้านใหญ่',name:'รพ.สต.บ้านดอน',dmST:919,dmSA:672,htST:846,htSA:621,dmFT:13,dmFA:8,htFT:76,htFA:51,hbT:672,hbA:476,gcT:672,gcA:175,gchtT:621,gchtA:379,retT:672,retA:403},
+  {amp:'หว้านใหญ่',name:'รพ.สต.บ้านชะโนด',dmST:1307,dmSA:1232,htST:1192,htSA:1095,dmFT:18,dmFA:13,htFT:113,htFA:85,hbT:1232,hbA:899,gcT:1232,gcA:333,gchtT:1095,gchtA:701,retT:1232,retA:740},
+  {amp:'หนองสูง',name:'รพ.หนองสูง',dmST:1034,dmSA:965,htST:837,htSA:776,dmFT:19,dmFA:19,htFT:177,htFA:177,hbT:965,hbA:733,gcT:965,gcA:319,gchtT:776,gchtA:512,retT:965,retA:580},
+  {amp:'หนองสูง',name:'รพ.สต.บ้านงิ้ว',dmST:1527,dmSA:1513,htST:1285,htSA:1270,dmFT:20,dmFA:16,htFT:96,htFA:45,hbT:1513,hbA:1134,gcT:1513,gcA:408,gchtT:1270,gchtA:838,retT:1513,retA:908},
+  {amp:'หนองสูง',name:'รพ.สต.บ้านคำพอก',dmST:724,dmSA:697,htST:590,htSA:575,dmFT:5,dmFA:5,htFT:99,htFA:25,hbT:697,hbA:536,gcT:697,gcA:195,gchtT:575,gchtA:368,retT:697,retA:418},
+  {amp:'หนองสูง',name:'รพ.สต.บ้านโคกกลาง',dmST:1532,dmSA:1425,htST:1268,htSA:1141,dmFT:25,dmFA:22,htFT:221,htFA:221,hbT:1425,hbA:1069,gcT:1425,gcA:356,gchtT:1141,gchtA:753,retT:1425,retA:855},
+];
+
+// ═══ UTILS ════════════════════════════════════════════
+function p(a,t){return t>0?a/t*100:0}
+function f1(v){return Math.round(v*10)/10}
+function sum(arr,k){return arr.reduce((s,r)=>s+(r[k]||0),0)}
+
+function withPct(data){
+  return data.map(d=>({...d,
+    dmS:f1(p(d.dmSA,d.dmST)),htS:f1(p(d.htSA,d.htST)),
+    dmF:f1(p(d.dmFA,d.dmFT)),htF:f1(p(d.htFA,d.htFT)),
+    hb:f1(p(d.hbA||0,d.hbT||0)),
+    gc:f1(p(d.gcA||0,d.gcT||0)),
+    gcht:f1(p(d.gchtA||0,d.gchtT||0)),
+    ret:f1(p(d.retA||0,d.retT||0)),
+  }));
+}
+
+function isHosp(n){return /^รพ\.[^ส]|^โรงพยาบาล(?!ส่ง)|^สถานพยาบาลเรือนจำ/.test(n)}
+
+function ampSummary(data){
+  return [...new Set(data.map(d=>d.amp))].map(amp=>{
+    const rows=data.filter(d=>d.amp===amp);
+    const hosp=rows.filter(d=>isHosp(d.name));
+    const pcu=rows.filter(d=>!isHosp(d.name));
+    const ov={
+      dmS:f1(p(sum(rows,'dmSA'),sum(rows,'dmST'))),
+      htS:f1(p(sum(rows,'htSA'),sum(rows,'htST'))),
+      dmF:f1(p(sum(rows,'dmFA'),sum(rows,'dmFT'))),
+      htF:f1(p(sum(rows,'htFA'),sum(rows,'htFT'))),
+      hb:f1(p(sum(rows,'hbA'),sum(rows,'hbT'))),
+      gc:f1(p(sum(rows,'gcA'),sum(rows,'gcT'))),
+      gcht:f1(p(sum(rows,'gchtA'),sum(rows,'gchtT'))),
+      ret:f1(p(sum(rows,'retA'),sum(rows,'retT'))),
+    };
+    const hv={
+      dmS:hosp.length?f1(p(sum(hosp,'dmSA'),sum(hosp,'dmST'))):null,
+      htS:hosp.length?f1(p(sum(hosp,'htSA'),sum(hosp,'htST'))):null,
+      dmF:hosp.length?f1(p(sum(hosp,'dmFA'),sum(hosp,'dmFT'))):null,
+      htF:hosp.length?f1(p(sum(hosp,'htFA'),sum(hosp,'htFT'))):null,
+      hb:hosp.length?f1(p(sum(hosp,'hbA'),sum(hosp,'hbT'))):null,
+      gc:hosp.length?f1(p(sum(hosp,'gcA'),sum(hosp,'gcT'))):null,
+      gcht:hosp.length?f1(p(sum(hosp,'gchtA'),sum(hosp,'gchtT'))):null,
+      ret:hosp.length?f1(p(sum(hosp,'retA'),sum(hosp,'retT'))):null,
+      names:hosp.map(h=>h.name),
+    };
+    const pv={
+      dmS:pcu.length?f1(pcu.reduce((s,d)=>s+d.dmS,0)/pcu.length):null,
+      htS:pcu.length?f1(pcu.reduce((s,d)=>s+d.htS,0)/pcu.length):null,
+      dmF:pcu.length?f1(pcu.reduce((s,d)=>s+d.dmF,0)/pcu.length):null,
+      htF:pcu.length?f1(pcu.reduce((s,d)=>s+d.htF,0)/pcu.length):null,
+      hb:pcu.length?f1(pcu.reduce((s,d)=>s+d.hb,0)/pcu.length):null,
+      gc:pcu.length?f1(pcu.reduce((s,d)=>s+d.gc,0)/pcu.length):null,
+      gcht:pcu.length?f1(pcu.reduce((s,d)=>s+d.gcht,0)/pcu.length):null,
+      ret:pcu.length?f1(pcu.reduce((s,d)=>s+d.ret,0)/pcu.length):null,
+      count:pcu.length,
+    };
+    return {amp,...ov,hosp:hv,pcu:pv};
+  });
+}
+
+// ═══ CHARTS HELPERS ═══════════════════════════════════
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function cbars(vals,t){return vals.map(v=>v>=t?'rgba(29,158,117,0.85)':'rgba(192,57,43,0.80)');}
+function tline(v,n,col='rgba(212,134,10,0.9)'){
+  return{type:'line',data:Array(n).fill(v),borderColor:col,borderWidth:2,borderDash:[5,4],pointRadius:0,label:'เป้าหมาย'};
+}
+const tooltipSplit=(summaryArr,key)=>({
+  backgroundColor:'rgba(20,25,40,0.95)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.85)',
+  padding:13,cornerRadius:9,titleFont:{size:12,weight:'700'},bodyFont:{size:12},
+  callbacks:{
+    title:items=>items[0]?.label||'',
+    label:ctx=>{if(ctx.dataset.label==='เป้าหมาย')return null;return`ภาพรวมอำเภอ: ${f1(ctx.raw)}%`;},
+    afterBody:items=>{
+      if(!summaryArr||!key)return[];
+      const s=summaryArr[items[0]?.dataIndex];if(!s)return[];
+      const lines=[];
+      const hv=s.hosp?.[key];
+      if(hv!=null){
+        lines.push('');lines.push(`🏥 ${(s.hosp.names||[]).join(', ')||'รพ.แม่ข่าย'}`);
+        lines.push(`   ${f1(hv)}%`);
+      }
+      const pv=s.pcu?.[key];
+      if(pv!=null){lines.push('');lines.push(`🏠 รพ.สต. เฉลี่ย (${s.pcu.count} แห่ง)`);lines.push(`   ${f1(pv)}%`);}
+      return lines;
+    }
+  }
+});
+
+function makeBar(id,labels,datasets,sumArr,key){
+  destroyChart(id);
+  charts[id]=new Chart(document.getElementById(id),{
+    type:'bar',data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:tooltipSplit(sumArr,key)},
+      scales:{
+        x:{ticks:{font:{size:10,weight:'600'},color:'#0F1320',maxRotation:35,autoSkip:false},grid:{display:false}},
+        y:{min:0,max:106,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}}
+      }}
+  });
+}
+function makeHBar(id,labels,datasets,height){
+  destroyChart(id);
+  const wrap=document.getElementById(id).parentNode;
+  wrap.style.height=height+'px';
+  charts[id]=new Chart(document.getElementById(id),{
+    type:'bar',data:{labels,datasets},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${f1(c.raw)}%`}}},
+      scales:{
+        x:{min:0,max:106,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}},
+        y:{ticks:{font:{size:11,weight:'600'},color:'#0F1320'},grid:{display:false}}
+      }}
+  });
+}
+
+// ═══ PROVINCE KPI BAR ════════════════════════════════
+function renderProvinceKPI(){
+  const total={
+    dmS:f1(p(sum(allData,'dmSA'),sum(allData,'dmST'))),
+    htS:f1(p(sum(allData,'htSA'),sum(allData,'htST'))),
+    dmF:f1(p(sum(allData,'dmFA'),sum(allData,'dmFT'))),
+    htF:f1(p(sum(allData,'htFA'),sum(allData,'htFT'))),
+    hb:f1(p(sum(allData,'hbA'),sum(allData,'hbT'))),
+    gc:f1(p(sum(allData,'gcA'),sum(allData,'gcT'))),
+    gcht:f1(p(sum(allData,'gchtA'),sum(allData,'gchtT'))),
+    ret:f1(p(sum(allData,'retA'),sum(allData,'retT'))),
+  };
+  const kpis=[
+    {k:'dmS',label:'คัดกรอง DM',goal:90},
+    {k:'htS',label:'คัดกรอง HT',goal:90},
+    {k:'dmF',label:'ติดตาม DM',goal:70},
+    {k:'htF',label:'ติดตาม HT',goal:80},
+    {k:'hb',label:'HbA1c',goal:70},
+    {k:'gc',label:'Good DM',goal:40},
+    {k:'gcht',label:'Good HT',goal:60},
+    {k:'ret',label:'คัดกรองตา',goal:60},
+  ];
+  document.getElementById('kpi-row').innerHTML=kpis.map(kpi=>{
+    const v=total[kpi.k];
+    const cls=v>=kpi.goal?'pass':v>=(kpi.goal-10)?'warn':'fail';
+    return`<div class="kpi-pill ${cls}"><div class="kp-label">${kpi.label}</div><div class="kp-val">${v}%</div><div class="kp-goal">เป้า ≥${kpi.goal}%</div></div>`;
+  }).join('');
+}
+
+// ═══ OVERVIEW ═════════════════════════════════════════
+function renderOverview(){
+  renderProvinceKPI();
+  const summ=ampSummary(allData);
+  const labels=summ.map(s=>s.amp.replace('มุกดาหาร','มุกฯ'));
+  const n=labels.length;
+  const tot=allData.length;
+
+  // metrics
+  const mk=(key,goal)=>{
+    const pass=allData.filter(d=>d[key]>=goal).length;
+    const avg=f1(allData.reduce((s,d)=>s+d[key],0)/tot);
+    const col=avg>=goal?'green':avg>=(goal-10)?'amber':'red';
+    const bar=avg>=goal?'bar-green':avg>=(goal-10)?'bar-amber':'bar-red';
+    return`<div class="metric-card"><div class="m-label">${LABELS[key]}</div><div class="m-val ${col}">${avg}%</div><div class="m-sub">ผ่านเป้า ${pass}/${tot} หน่วย · เป้า ≥${goal}%</div><div class="m-bar"><div class="m-bar-fill ${bar}" style="width:${Math.min(avg,100)}%"></div></div></div>`;
+  };
+  document.getElementById('overview-metrics').innerHTML=
+    mk('dmS',90)+mk('htS',90)+mk('dmF',70)+mk('htF',80)+mk('hb',70)+mk('gc',40)+mk('gcht',60)+mk('ret',60);
+
+  // charts
+  const area=document.getElementById('overview-charts-area');
+  area.innerHTML='';
+  const chartDefs=[
+    {id:'c-dm-s',label:'คัดกรองเบาหวาน (DM)',key:'dmS',goal:90,col:'rgba(83,66,183,0.7)'},
+    {id:'c-ht-s',label:'คัดกรองความดัน (HT)',key:'htS',goal:90,col:'rgba(83,66,183,0.7)'},
+    {id:'c-dm-f',label:'ติดตามยืนยัน DM',key:'dmF',goal:70,col:'rgba(83,66,183,0.7)'},
+    {id:'c-ht-f',label:'ติดตามยืนยัน HT',key:'htF',goal:80,col:'rgba(29,93,166,0.7)'},
+    {id:'c-hba1c',label:'ตรวจ HbA1c ≥ 1 ครั้ง/ปี',key:'hb',goal:70,col:'rgba(83,66,183,0.7)'},
+    {id:'c-gc',label:'Good Control DM',key:'gc',goal:40,col:'rgba(29,93,166,0.7)'},
+    {id:'c-gcht',label:'Good Control HT',key:'gcht',goal:60,col:'rgba(29,93,166,0.7)'},
+    {id:'c-ret',label:'คัดกรองเบาหวานขึ้นจอประสาทตา',key:'ret',goal:60,col:'rgba(29,93,166,0.7)'},
+  ];
+  // pair into 2-col
+  for(let i=0;i<chartDefs.length;i+=2){
+    const row=document.createElement('div');row.className='two-col';
+    [chartDefs[i],chartDefs[i+1]].forEach(def=>{
+      if(!def)return;
+      const card=document.createElement('div');card.className='chart-card';
+      card.innerHTML=`<h3>${def.label} <span class="goal-tag">เป้า ≥${def.goal}%</span></h3><div style="position:relative;height:230px"><canvas id="${def.id}"></canvas></div>`;
+      row.appendChild(card);
+    });
+    area.appendChild(row);
+  }
+  chartDefs.forEach(def=>{
+    const vals=summ.map(s=>s[def.key]);
+    makeBar(def.id,labels,[
+      {label:def.label,data:vals,backgroundColor:cbars(vals,def.goal),borderRadius:3},
+      tline(def.goal,n,def.col)
+    ],summ,def.key);
+  });
+}
+
+// ═══ FILTER HELPERS ═══════════════════════════════════
+const LABELS={dmS:'คัดกรอง DM',htS:'คัดกรอง HT',dmF:'ติดตาม DM',htF:'ติดตาม HT',hb:'HbA1c',gc:'Good DM',gcht:'Good HT',ret:'คัดกรองตา'};
+function getFiltered(ampSel,searchVal=''){
+  let d=ampSel==='all'?allData:allData.filter(x=>x.amp===ampSel);
+  if(searchVal.trim())d=d.filter(x=>x.name.includes(searchVal.trim())||x.amp.includes(searchVal.trim()));
+  return d;
+}
+
+// ═══ SUB-PAGES ════════════════════════════════════════
+function renderHBar(canvasId,data,key,goal,label){
+  const labels=data.map(d=>d.name);
+  const h=Math.max(300,labels.length*36+80);
+  makeHBar(canvasId,labels,[{label,data:data.map(d=>d[key]),backgroundColor:data.map(d=>d[key]>=goal?'rgba(29,158,117,0.85)':'rgba(192,57,43,0.80)'),borderRadius:3}],h);
+}
+function renderScreenPage(){
+  const d=getFiltered(document.getElementById('sel-screen-amp').value,document.getElementById('search-screen').value);
+  const h=Math.max(300,d.length*36+80);
+  makeHBar('c-screen-detail',d.map(x=>x.name),[
+    {label:'DM คัดกรอง %',data:d.map(x=>x.dmS),backgroundColor:'rgba(29,158,117,0.85)',borderRadius:3},
+    {label:'HT คัดกรอง %',data:d.map(x=>x.htS),backgroundColor:'rgba(26,93,166,0.80)',borderRadius:3},
+  ],h);
+}
+function renderFollowPage(){
+  const d=getFiltered(document.getElementById('sel-follow-amp').value,document.getElementById('search-follow').value);
+  const h=Math.max(300,d.length*36+80);
+  makeHBar('c-follow-detail',d.map(x=>x.name),[
+    {label:'DM ติดตาม %',data:d.map(x=>x.dmF),backgroundColor:'rgba(83,66,183,0.85)',borderRadius:3},
+    {label:'HT ติดตาม %',data:d.map(x=>x.htF),backgroundColor:'rgba(29,158,117,0.80)',borderRadius:3},
+  ],h);
+}
+function renderHba1cPage(){renderHBar('c-hba1c-detail',getFiltered(document.getElementById('sel-hba1c-amp').value,document.getElementById('search-hba1c').value),'hb',70,'HbA1c %');}
+function renderGcPage(){renderHBar('c-gc-detail',getFiltered(document.getElementById('sel-gc-amp').value,document.getElementById('search-gc').value),'gc',40,'Good Control DM %');}
+function renderGchtPage(){renderHBar('c-gcht-detail',getFiltered(document.getElementById('sel-gcht-amp').value,document.getElementById('search-gcht').value),'gcht',60,'Good Control HT %');}
+function renderRetinaPage(){renderHBar('c-ret-detail',getFiltered(document.getElementById('sel-ret-amp').value,document.getElementById('search-ret').value),'ret',60,'คัดกรองตาเบาหวาน %');}
+
+function renderTablePage(){
+  const ampSel=document.getElementById('sel-table-amp').value;
+  const search=document.getElementById('search-table').value;
+  const fSel=document.getElementById('sel-table-filter').value;
+  const GOALS={dmS:90,htS:90,dmF:70,htF:80,hb:70,gc:40,gcht:60,ret:60};
+  let data=getFiltered(ampSel,search);
+  if(fSel==='fail')data=data.filter(d=>Object.entries(GOALS).some(([k,g])=>d[k]<g));
+  if(fSel==='pass')data=data.filter(d=>Object.entries(GOALS).every(([k,g])=>d[k]>=g));
+  document.getElementById('table-count').textContent=`แสดง ${data.length} หน่วยบริการ`;
+  function bdg(v,t){const c=v>=t?'pass':v>=(t-10)?'warn':'fail';return`<span class="badge badge-${c}">${f1(v)}%</span>`;}
+  document.getElementById('detail-tbody').innerHTML=data.length?data.map(d=>`
+    <tr>
+      <td><div class="unit-name">${d.name}</div><div class="unit-amp">${d.amp}</div></td>
+      <td>${bdg(d.dmS,90)}</td><td>${bdg(d.htS,90)}</td>
+      <td>${bdg(d.dmF,70)}</td><td>${bdg(d.htF,80)}</td>
+      <td>${bdg(d.hb,70)}</td><td>${bdg(d.gc,40)}</td>
+      <td>${bdg(d.gcht,60)}</td><td>${bdg(d.ret,60)}</td>
+    </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--gray3)">ไม่พบข้อมูล</td></tr>`;
+}
+
+function renderAllCharts(){
+  renderOverview();renderScreenPage();renderFollowPage();
+  renderHba1cPage();renderGcPage();renderGchtPage();renderRetinaPage();renderTablePage();
+}
+
+// ═══ POPULATE SELECTS ════════════════════════════════
+function populateSelects(){
+  ['sel-screen-amp','sel-follow-amp','sel-table-amp','sel-hba1c-amp','sel-gc-amp','sel-gcht-amp','sel-ret-amp'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML='<option value="all">ทั้งหมด</option>';
+    ampList.forEach(a=>{const o=document.createElement('option');o.value=a;o.text=a;sel.appendChild(o);});
+  });
+}
+
+// ═══ FILE HANDLING ═══════════════════════════════════
+function handleDrop(e){
+  e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];if(file)processFile(file);
+}
+function handleFile(input){if(input.files[0])processFile(input.files[0]);}
+function processFile(file){
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const sheet=wb.Sheets['DM_HT']||wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(sheet);
+      if(!rows.length){showToast('ไม่พบข้อมูลในไฟล์');return;}
+      const mapped=rows.map(r=>({
+        amp:r['อำเภอ']||r['อ.']||'',name:r['หน่วยบริการ']||r['หน่วย']||'',
+        dmST:+r['เป้า_คัดกรอง_DM']||0,dmSA:+r['ผลงาน_คัดกรอง_DM']||0,
+        htST:+r['เป้า_คัดกรอง_HT']||0,htSA:+r['ผลงาน_คัดกรอง_HT']||0,
+        dmFT:+r['เป้า_ติดตาม_DM']||0,dmFA:+r['ผลงาน_ติดตาม_DM']||0,
+        htFT:+r['เป้า_ติดตาม_HT']||0,htFA:+r['ผลงาน_ติดตาม_HT']||0,
+        hbT:+r['เป้า_HbA1c']||0,hbA:+r['ผลงาน_HbA1c']||0,
+        gcT:+r['เป้า_GoodControl_DM']||0,gcA:+r['ผลงาน_GoodControl_DM']||0,
+        gchtT:+r['เป้า_GoodControl_HT']||0,gchtA:+r['ผลงาน_GoodControl_HT']||0,
+        retT:+r['เป้า_คัดกรองตาDM']||0,retA:+r['ผลงาน_คัดกรองตาDM']||0,
+      })).filter(r=>r.amp&&r.name);
+      allData=withPct(mapped);ampList=[...new Set(allData.map(d=>d.amp))];
+      populateSelects();renderAllCharts();
+      document.getElementById('upload-placeholder').style.display='none';
+      document.getElementById('upload-success').style.display='flex';
+      document.getElementById('uploaded-filename').textContent=file.name;
+      document.getElementById('uploaded-info').textContent=`${allData.length} หน่วยบริการ | ${ampList.length} อำเภอ`;
+      document.getElementById('upload-zone').classList.add('has-data');
+      document.getElementById('overview-date').textContent=`ข้อมูลจาก: ${file.name}`;
+      showToast(`✅ โหลดข้อมูล ${allData.length} หน่วยบริการสำเร็จ`);
+    }catch(err){showToast('เกิดข้อผิดพลาด: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ═══ TEMPLATE ════════════════════════════════════════
+function downloadTemplate(){
+  const headers=['อำเภอ','หน่วยบริการ',
+    'เป้า_คัดกรอง_DM','ผลงาน_คัดกรอง_DM','เป้า_คัดกรอง_HT','ผลงาน_คัดกรอง_HT',
+    'เป้า_ติดตาม_DM','ผลงาน_ติดตาม_DM','เป้า_ติดตาม_HT','ผลงาน_ติดตาม_HT',
+    'เป้า_HbA1c','ผลงาน_HbA1c',
+    'เป้า_GoodControl_DM','ผลงาน_GoodControl_DM',
+    'เป้า_GoodControl_HT','ผลงาน_GoodControl_HT',
+    'เป้า_คัดกรองตาDM','ผลงาน_คัดกรองตาDM'];
+  const ex=[
+    ['เมืองมุกดาหาร','รพ.มุกดาหาร',9906,9138,8826,8228,27,20,333,322,9138,6757,9138,1627,8228,5421,9138,5740],
+    ['เมืองมุกดาหาร','รพ.สต.บ้านโคก',1047,1047,1041,1040,10,10,62,62,1047,786,1047,356,1040,686,1047,680],
+  ];
+  const ws=XLSX.utils.aoa_to_sheet([headers,...ex]);
+  ws['!cols']=headers.map(()=>({wch:22}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'DM_HT');
+  XLSX.writeFile(wb,'Template_DM_HT_2569.xlsx');showToast('ดาวน์โหลด Template แล้ว');
+}
+
+// ═══ EXPORT EXCEL ════════════════════════════════════
+const PAGE_FIELDS={
+  screening:{fields:['dmS','htS'],goals:{dmS:90,htS:90}},
+  followup:{fields:['dmF','htF'],goals:{dmF:70,htF:80}},
+  hba1c:{fields:['hb'],goals:{hb:70}},
+  goodcontrol:{fields:['gc'],goals:{gc:40}},
+  goodcontrolht:{fields:['gcht'],goals:{gcht:60}},
+  retina:{fields:['ret'],goals:{ret:60}},
+};
+function exportPageExcel(page){
+  const cfg=PAGE_FIELDS[page];
+  const headers=['อำเภอ','หน่วยบริการ',...cfg.fields.map(k=>LABELS[k]+'(%)'),'ประเมิน'];
+  const rows=allData.map(d=>{
+    const pass=cfg.fields.every(k=>d[k]>=cfg.goals[k]);
+    return[d.amp,d.name,...cfg.fields.map(k=>d[k]),pass?'ผ่าน':'ไม่ผ่าน'];
+  });
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[{wch:16},{wch:30},...cfg.fields.map(()=>({wch:14})),{wch:10}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ข้อมูล');
+  XLSX.writeFile(wb,`DM_HT_${page}_2569.xlsx`);showToast('ดาวน์โหลด Excel แล้ว');
+}
+function exportTableExcel(){
+  const headers=['อำเภอ','หน่วยบริการ','คัดกรอง DM%','คัดกรอง HT%','ติดตาม DM%','ติดตาม HT%','HbA1c%','Good DM%','Good HT%','คัดกรองตา%'];
+  const rows=allData.map(d=>[d.amp,d.name,d.dmS,d.htS,d.dmF,d.htF,d.hb,d.gc,d.gcht,d.ret]);
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[{wch:16},{wch:30},...Array(8).fill({wch:13})];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'รายหน่วยบริการ');
+  XLSX.writeFile(wb,'DM_HT_ทุกตัวชี้วัด_2569.xlsx');showToast('ดาวน์โหลด Excel แล้ว');
+}
+function exportOverviewExcel(){
+  const summ=ampSummary(allData);
+  const headers=['อำเภอ','คัดกรอง DM%','คัดกรอง HT%','ติดตาม DM%','ติดตาม HT%','HbA1c%','Good DM%','Good HT%','คัดกรองตา%'];
+  const rows=summ.map(s=>[s.amp,s.dmS,s.htS,s.dmF,s.htF,s.hb,s.gc,s.gcht,s.ret]);
+  // province total row
+  const provRow=['รวมจังหวัด',
+    f1(p(sum(allData,'dmSA'),sum(allData,'dmST'))),
+    f1(p(sum(allData,'htSA'),sum(allData,'htST'))),
+    f1(p(sum(allData,'dmFA'),sum(allData,'dmFT'))),
+    f1(p(sum(allData,'htFA'),sum(allData,'htFT'))),
+    f1(p(sum(allData,'hbA'),sum(allData,'hbT'))),
+    f1(p(sum(allData,'gcA'),sum(allData,'gcT'))),
+    f1(p(sum(allData,'gchtA'),sum(allData,'gchtT'))),
+    f1(p(sum(allData,'retA'),sum(allData,'retT'))),
+  ];
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows,provRow]);
+  ws['!cols']=[{wch:18},...Array(8).fill({wch:13})];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ภาพรวม');
+  XLSX.writeFile(wb,'DM_HT_ภาพรวม_2569.xlsx');showToast('ดาวน์โหลด Excel แล้ว');
+}
+
+// ═══ EXPORT PNG/PDF ═══════════════════════════════════
+async function exportOverviewPNG(){
+  const cover=document.getElementById('print-cover');
+  document.getElementById('print-title').textContent='กำลังสร้างภาพ...';
+  document.getElementById('print-msg').textContent='รอสักครู่';
+  cover.classList.add('show');
+  try{
+    const el=document.getElementById('page-overview');
+    const canvas=await html2canvas(el,{scale:1.5,backgroundColor:'#F7F8FA',useCORS:true,logging:false});
+    const a=document.createElement('a');
+    a.href=canvas.toDataURL('image/png');
+    a.download='DM_HT_ภาพรวม_2569.png';a.click();
+    showToast('บันทึก PNG แล้ว');
+  }catch(e){showToast('เกิดข้อผิดพลาด: '+e.message);}
+  cover.classList.remove('show');
+}
+async function exportOverviewPDF(){
+  const cover=document.getElementById('print-cover');
+  document.getElementById('print-title').textContent='กำลังสร้าง PDF...';
+  document.getElementById('print-msg').textContent='ระบบจะเปิดหน้าต่างพิมพ์ให้เลือกบันทึกเป็น PDF';
+  cover.classList.add('show');
+  await new Promise(r=>setTimeout(r,300));
+  try{
+    window.print();
+  }catch(e){}
+  cover.classList.remove('show');
+}
+
+// ═══ NAV ══════════════════════════════════════════════
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+// ═══ TOAST ════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ═══ INIT ═════════════════════════════════════════════
+document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+document.getElementById('overview-date').textContent='ข้อมูล ณ วันที่ 7 เมษายน 2569 (ตัวอย่าง)';
+allData=withPct(DEFAULT_DATA);ampList=[...new Set(allData.map(d=>d.amp))];
+populateSelects();renderAllCharts();
+showPage('overview',document.querySelector('.nav-item'));
+</script>
+</body>
+</html>
